@@ -1,8 +1,9 @@
-// CareMiles — app shell wiring (Stages 1–3).
+// CareMiles — app shell wiring (Stages 1–4).
 // Tab router (Log trip / Report / Setup) + auth view + first-run org
-// creation / joining. Setup tab logic lives in src/setup.js.
+// creation / joining. Setup tab logic lives in src/setup.js, trip
+// logging in src/trips.js.
 //   Setup tab   -> Stage 3 DONE (homes, users, rates, org code)
-//   Log trip    -> Stage 4 (trip form, route auto-fill, month list)
+//   Log trip    -> Stage 4 DONE (trip form, route auto-fill, month list)
 //   Report tab  -> Stage 5 (totals, signature, locking)
 // Approval + payment is Stage 6, export is Stage 7.
 //
@@ -11,6 +12,7 @@
 import { supabase, isConfigured, currentProfile, currentOrg } from './supabase.js';
 import { getSession, signInWithEmail, signOut, onAuthChange } from './auth.js';
 import { initSetup, renderSetup } from './setup.js';
+import { initTrips, renderTrips } from './trips.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -47,8 +49,11 @@ function showTab(name) {
     if (panel) panel.hidden = !active;
   }
   window.location.hash = `tab=${name}`;
-  // Setup data is reloaded every time the tab is opened, so the lists
+  // Tab data is reloaded every time the tab is opened, so the lists
   // are never stale. Skipped before sign-in (the app view is hidden).
+  if (name === 'log' && views.app && !views.app.hidden) {
+    renderTrips();
+  }
   if (name === 'setup' && views.app && !views.app.hidden) {
     renderSetup();
   }
@@ -168,6 +173,7 @@ async function enterApp(user) {
     userLine.textContent = `${profile.full_name || profile.email} · ${profile.role}`;
   }
   showView('app');
+  renderTrips();
   renderSetup();
 }
 
@@ -278,6 +284,7 @@ initOrgForm();
 initJoinForm();
 initSignOut();
 initSetup();
+initTrips();
 onAuthChange((session) => {
   if (session) enterApp(session.user);
   else showView('auth');

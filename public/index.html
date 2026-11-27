@@ -92,6 +92,15 @@
     .notice { margin-top: 12px; font-size: 0.95rem; }
     .notice.error { color: var(--error); }
     .hint { font-size: 0.9rem; color: var(--muted); }
+    .warn {
+      background: #f6ecd2;
+      color: #7a5c00;
+      border: 1px solid #e8d9a8;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      margin-top: 12px;
+    }
     .empty { color: var(--muted); font-size: 0.95rem; }
     .tabs {
       display: flex;
@@ -272,7 +281,7 @@
       <p id="join-notice" class="notice" hidden></p>
     </section>
 
-    <!-- The app: three tabs. Setup is Stage 3; Log trip and Report follow. -->
+    <!-- The app: three tabs. Log trip is Stage 4; Setup is Stage 3; Report follows. -->
     <section id="view-app" hidden>
       <div class="topbar">
         <span class="who"><strong id="org-name-display"></strong> · <span id="user-line"></span></span>
@@ -285,9 +294,70 @@
         <button type="button" data-tab="setup" aria-selected="false">Setup</button>
       </nav>
 
-      <section id="panel-log" class="coming">
-        <h2>Log trip</h2>
-        <p>Trip logging arrives in Stage 4: date, from and to, purpose, miles — with saved routes auto-filling the miles.</p>
+      <section id="panel-log">
+        <p id="trips-notice" class="notice" hidden></p>
+
+        <div class="card">
+          <h2>Log a trip</h2>
+          <form id="trip-form">
+            <label for="trip-date">Date</label>
+            <input id="trip-date" name="trip-date" type="date" required />
+            <label for="trip-from">From</label>
+            <select id="trip-from" name="trip-from" required>
+              <option value="">Choose a home…</option>
+            </select>
+            <input
+              id="trip-from-custom"
+              name="trip-from-custom"
+              type="text"
+              placeholder="Type a location"
+              hidden
+            />
+            <label for="trip-to">To</label>
+            <select id="trip-to" name="trip-to" required>
+              <option value="">Choose a home…</option>
+            </select>
+            <input
+              id="trip-to-custom"
+              name="trip-to-custom"
+              type="text"
+              placeholder="Type a location"
+              hidden
+            />
+            <label for="trip-purpose">Purpose</label>
+            <input
+              id="trip-purpose"
+              name="trip-purpose"
+              type="text"
+              placeholder="Between care homes"
+            />
+            <label for="trip-miles">Miles</label>
+            <input
+              id="trip-miles"
+              name="trip-miles"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.01"
+              placeholder="e.g. 12.4"
+              required
+            />
+            <p id="trip-route-hint" class="hint" hidden></p>
+            <p id="trip-warn" class="warn" hidden>
+              This trip starts or ends at your personal/home location.
+              Home-to-first-site travel is normally not reimbursable —
+              the final call is the owner&rsquo;s.
+            </p>
+            <button id="trip-submit" type="submit">Save trip</button>
+            <button id="trip-cancel" type="button" class="secondary" hidden>Cancel</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>This month</h2>
+          <p id="trips-total" class="hint"></p>
+          <div id="trips-list" class="rows"></div>
+        </div>
       </section>
 
       <section id="panel-report" class="coming" hidden>

@@ -7,7 +7,7 @@ the app totals the miles at the rate in effect on each trip's date, the
 employee signs the month, a manager approves it, and payroll gets a PDF
 and a CSV. Built for operators whose staff drive between homes every day.
 
-## Status — Stage 3 (Setup) done
+## Status — Stage 4 (Log trip) done
 
 - Repo, Cloudflare Pages shell, magic-link sign-in, org creation.
 - Supabase connected (project dmemzljerldzeiwqfxzp — TheJudgy's project,
@@ -17,7 +17,15 @@ and a CSV. Built for operators whose staff drive between homes every day.
   marker), users and roles (owner sets roles; new users join with the
   organization code), rate table (owner adds rates; past rates are
   history and can't change).
-- **Not yet done:** Log trip (Stage 4), Report (5), approval + payment
+- Log trip tab live: trip form (date, from/to home or typed location,
+  purpose, miles), saved routes auto-fill the miles on the next trip
+  for the same pair, this month's trip list with edit + soft delete,
+  commute warning on trips touching the personal/home location.
+  Sign-in fixes landed the same day: fresh Resend key as the SMTP
+  password, caremiles-5su.pages.dev added to the project's allowed
+  redirect URLs, org creation fixed (client-side org id — see
+  `src/app.js`).
+- **Not yet done:** Report (5), approval + payment
   (6), export (7), real-data test (8).
 
 See `docs/plan.md` for the full plan: data model, RLS approach, screens,
