@@ -68,13 +68,18 @@ function initTabs() {
 // 2026-07-01 $0.76). RLS policies allow exactly this sequence:
 // orgs insert (any authenticated user) -> caremiles_profiles insert (own row) ->
 // rate_table insert (owner role, once the profile exists).
+// The org id is generated here and inserted explicitly: the orgs SELECT
+// policy only shows the org to members (users with a profile), and a
+// first-run user has no profile yet, so INSERT...RETURNING (.select())
+// comes back empty and looks like a security refusal. Inserting the id
+// directly avoids asking the database to hand the row back.
 async function createOrg(orgName, fullName, user) {
-  const { data: org, error: orgError } = await supabase
+  const orgId = crypto.randomUUID();
+  const { error: orgError } = await supabase
     .from('orgs')
-    .insert({ name: orgName, created_by: user.id })
-    .select('id')
-    .single();
+    .insert({ id: orgId, name: orgName, created_by: user.id });
   if (orgError) throw orgError;
+  const org = { id: orgId };
 
   const { error: profileError } = await supabase.from('caremiles_profiles').insert({
     id: user.id,
